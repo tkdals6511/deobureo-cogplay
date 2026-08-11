@@ -132,7 +132,7 @@ h1{font-size:24px}
    <div class="exampleQ">사과 2개를 사고 1개를 더 샀습니다.<br>모두 몇 개일까요?</div>
    <div class="exampleAnswers"><div class="exampleAnswer">2개</div><div class="exampleAnswer">3개</div><div class="exampleAnswer">4개</div></div>
   </div>
-  <button onclick="goToName()">시작하기</button>
+  <button onclick="goToGameStart()">시작하기</button>
   <button class="secondary" onclick="showRecords()">오늘 기록 보기</button>
  </section>
 
@@ -146,6 +146,7 @@ h1{font-size:24px}
  <section id="difficultyPanel" class="panel center hidden">
   <div class="big">난이도를 선택해주세요</div>
   <p class="sub"><span id="difficultyName"></span>님께 맞는 단계를 선택해주세요.</p>
+ <p style="font-size:15px;margin-top:-6px"><a href="javascript:void(0)" onclick="changeUserName()" style="color:var(--text-soft);text-decoration:underline">다른 분이신가요? 이름 변경</a></p>
   <div class="difficultyWrap"><div class="difficultyButtons">
    <button class="difficultyBtn selectedDifficulty" onclick="selectDifficulty('low',this)">하<span>한 단계 계산 · 보기 3개</span></button>
    <button class="difficultyBtn" onclick="selectDifficulty('mid',this)">중<span>생활 계산 · 보기 4개</span></button>
@@ -220,7 +221,7 @@ let selectedDifficulty='low', pendingName='', activeTimer=null, state={};
 function dateKey(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
 function resetDaily(){const t=dateKey(),old=localStorage.getItem('deobureo_calc_date');if(old!==t){localStorage.setItem('deobureo_calc_records','[]');localStorage.setItem('deobureo_calc_date',t);}}
 function resetState(){if(activeTimer)clearInterval(activeTimer);state={name:'',difficulty:selectedDifficulty,round:1,totalRounds:10,score:0,correct:0,streak:0,bestStreak:0,sessionBlueprints:[],current:null,selected:null,finalized:false};}
-function cfg(){if(state.difficulty==='low')return {label:'하',time:25,score:10,choices:3};if(state.difficulty==='mid')return {label:'중',time:30,score:15,choices:4};return {label:'상',time:35,score:20,choices:4};}
+function cfg(){if(state.difficulty==='low')return {label:'하',time:32,score:10,choices:3};if(state.difficulty==='mid')return {label:'중',time:24,score:15,choices:4};return {label:'상',time:17,score:20,choices:5};}
 function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function sample(a,n){return shuffle(a).slice(0,Math.min(n,a.length));}
 function randomOne(a){return a[Math.floor(Math.random()*a.length)];}
@@ -237,8 +238,10 @@ function eligibleBlueprints(level){
 
 function hideStarts(){['introPanel','namePanel','difficultyPanel'].forEach(x=>document.getElementById(x).classList.add('hidden'));}
 function goIntro(){hideStarts();document.getElementById('introPanel').classList.remove('hidden');}
+function goToGameStart(){const saved=localStorage.getItem('deobureo_user_name');if(saved){pendingName=saved;document.getElementById('difficultyName').textContent=saved;hideStarts();document.getElementById('difficultyPanel').classList.remove('hidden');}else{goToName();}}
+function changeUserName(){localStorage.removeItem('deobureo_user_name');goToName();}
 function goToName(){hideStarts();document.getElementById('namePanel').classList.remove('hidden');setTimeout(()=>document.getElementById('nameInput').focus(),50);}
-function goToDifficulty(){const n=document.getElementById('nameInput').value.trim();if(!n){alert('성함을 입력해주세요.');return;}pendingName=n;document.getElementById('difficultyName').textContent=n;hideStarts();document.getElementById('difficultyPanel').classList.remove('hidden');}
+function goToDifficulty(){const n=document.getElementById('nameInput').value.trim();if(!n){alert('성함을 입력해주세요.');return;}pendingName=n;localStorage.setItem('deobureo_user_name',n);document.getElementById('difficultyName').textContent=n;hideStarts();document.getElementById('difficultyPanel').classList.remove('hidden');}
 function selectDifficulty(d,b){selectedDifficulty=d;document.querySelectorAll('.difficultyBtn').forEach(x=>x.classList.remove('selectedDifficulty'));b.classList.add('selectedDifficulty');}
 
 function startGame(){

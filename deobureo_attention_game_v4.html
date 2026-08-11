@@ -173,7 +173,7 @@ button.ctrlBtn:hover{transform:none;background:#EADFCF}
       </div>
       <div class="label">“우산을 모두 찾아주세요.”</div>
     </div>
-    <button onclick="goToNameStep()">시작하기</button>
+    <button onclick="goToGameStart()">시작하기</button>
     <button class="secondary" onclick="showRecords()">오늘 기록 보기</button>
   </section>
 
@@ -190,6 +190,7 @@ button.ctrlBtn:hover{transform:none;background:#EADFCF}
   <section id="difficultyPanel" class="panel center hidden">
     <div class="big">난이도를 선택해주세요</div>
     <p class="sub"><span id="difficultyUserName"></span>님께 맞는 단계를 선택해주세요.</p>
+    <p style="font-size:15px;margin-top:-6px"><a href="javascript:void(0)" onclick="changeUserName()" style="color:var(--text-soft);text-decoration:underline">다른 분이신가요? 이름 변경</a></p>
     <div class="difficultyWrap">
       <div class="difficultyButtons">
         <button class="difficultyBtn selectedDifficulty" onclick="selectDifficulty('low',this)">하<span>그림 6~8개</span></button>
@@ -307,9 +308,9 @@ function resetState(){
   state={name:"",difficulty:selectedDifficulty,round:1,totalRounds:8,score:0,correctRounds:0,streak:0,bestStreak:0,target:null,cells:[],selected:new Set(),finalized:false};
 }
 function cfg(){
-  if(state.difficulty==="low") return {min:6,max:8,targetMin:1,targetMax:2,time:15,label:"하",grid:"low"};
-  if(state.difficulty==="mid") return {min:9,max:12,targetMin:2,targetMax:3,time:13,label:"중",grid:"mid"};
-  return {min:13,max:16,targetMin:3,targetMax:4,time:12,label:"상",grid:"high"};
+  if(state.difficulty==="low") return {min:6,max:8,targetMin:1,targetMax:2,time:20,label:"하",grid:"low"};
+  if(state.difficulty==="mid") return {min:9,max:12,targetMin:2,targetMax:3,time:14,label:"중",grid:"mid"};
+  return {min:13,max:16,targetMin:3,targetMax:4,time:10,label:"상",grid:"high"};
 }
 function spawnBloom(container){
   if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -331,10 +332,25 @@ function shuffle(arr){return sample(arr,arr.length)}
 function hideStartFlow(){["introPanel","namePanel","difficultyPanel"].forEach(id=>document.getElementById(id).classList.add("hidden"));}
 function goToIntro(){hideStartFlow(); document.getElementById("introPanel").classList.remove("hidden");}
 function goToNameStep(){hideStartFlow(); document.getElementById("namePanel").classList.remove("hidden"); setTimeout(()=>document.getElementById("nameInput").focus(),50);}
+function goToGameStart(){
+  const saved = localStorage.getItem("deobureo_user_name");
+  if(saved){
+    pendingName = saved;
+    document.getElementById("difficultyUserName").textContent = saved;
+    hideStartFlow();
+    document.getElementById("difficultyPanel").classList.remove("hidden");
+  } else {
+    goToNameStep();
+  }
+}
+function changeUserName(){
+  localStorage.removeItem("deobureo_user_name");
+  goToNameStep();
+}
 function goToDifficultyStep(){
   const name=document.getElementById("nameInput").value.trim();
   if(!name){alert("성함을 입력해주세요."); return;}
-  pendingName=name; document.getElementById("difficultyUserName").textContent=name;
+  pendingName=name; localStorage.setItem("deobureo_user_name", name); document.getElementById("difficultyUserName").textContent=name;
   hideStartFlow(); document.getElementById("difficultyPanel").classList.remove("hidden");
 }
 function backToNameStep(){hideStartFlow(); document.getElementById("namePanel").classList.remove("hidden");}

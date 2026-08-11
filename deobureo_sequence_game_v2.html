@@ -280,7 +280,7 @@ button.ctrlBtn:hover{transform:none;background:#EADFCF}
       </div>
       <div class="label">“양치하는 순서대로 골라주세요.”</div>
     </div>
-    <button onclick="goToNameStep()">시작하기</button>
+    <button onclick="goToGameStart()">시작하기</button>
     <button class="secondary" onclick="showRecords()">오늘 기록 보기</button>
   </section>
 
@@ -297,6 +297,7 @@ button.ctrlBtn:hover{transform:none;background:#EADFCF}
   <section id="difficultyPanel" class="panel center hidden">
     <div class="big">난이도를 선택해주세요</div>
     <p class="sub"><span id="difficultyUserName"></span>님께 맞는 단계를 선택해주세요.</p>
+    <p style="font-size:15px;margin-top:-6px"><a href="javascript:void(0)" onclick="changeUserName()" style="color:var(--text-soft);text-decoration:underline">다른 분이신가요? 이름 변경</a></p>
     <div class="difficultyWrap">
       <div class="difficultyButtons">
         <button class="difficultyBtn selectedDifficulty" onclick="selectDifficulty('low',this)">
@@ -337,7 +338,7 @@ button.ctrlBtn:hover{transform:none;background:#EADFCF}
       <div id="questionTitle" class="questionTitle"></div>
       <div><span id="timerBox" class="timerBox"></span></div>
       <div class="instruction">
-        가장 먼저 할 행동부터 차례대로 눌러주세요.
+        가장 먼저 할 행동부터 차례대로 눌러주세요.<br>(눌렀던 것을 다시 누르면 선택이 취소돼요)
       </div>
 
       <div class="sequenceArea">
@@ -534,9 +535,9 @@ function resetState(){
 }
 
 function cfg(){
-  if(state.difficulty==="low") return {count:3,time:30,label:"하"};
-  if(state.difficulty==="mid") return {count:4,time:35,label:"중"};
-  return {count:5,time:40,label:"상"};
+  if(state.difficulty==="low") return {count:3,time:32,label:"하"};
+  if(state.difficulty==="mid") return {count:4,time:30,label:"중"};
+  return {count:5,time:26,label:"상"};
 }
 
 function sample(arr,n){
@@ -559,6 +560,21 @@ function goToIntro(){
   document.getElementById("introPanel").classList.remove("hidden");
 }
 
+function goToGameStart(){
+  const saved = localStorage.getItem("deobureo_user_name");
+  if(saved){
+    pendingName = saved;
+    document.getElementById("difficultyUserName").textContent = saved;
+    hideStartFlow();
+    document.getElementById("difficultyPanel").classList.remove("hidden");
+  } else {
+    goToNameStep();
+  }
+}
+function changeUserName(){
+  localStorage.removeItem("deobureo_user_name");
+  goToNameStep();
+}
 function goToNameStep(){
   hideStartFlow();
   document.getElementById("namePanel").classList.remove("hidden");
@@ -572,6 +588,7 @@ function goToDifficultyStep(){
     return;
   }
   pendingName=name;
+  localStorage.setItem("deobureo_user_name", name);
   document.getElementById("difficultyUserName").textContent=name;
   hideStartFlow();
   document.getElementById("difficultyPanel").classList.remove("hidden");
@@ -670,7 +687,6 @@ function renderChoices(){
     const orderIndex=state.selectedOrder.indexOf(step);
     if(orderIndex>=0){
       b.classList.add("selected");
-      b.disabled=true;
       const mark=document.createElement("div");
       mark.className="orderMark";
       mark.textContent=orderIndex+1;
@@ -684,7 +700,15 @@ function renderChoices(){
 
 function selectStep(step){
   if(state.finalized) return;
-  if(state.selectedOrder.includes(step)) return;
+
+  const existingIndex=state.selectedOrder.indexOf(step);
+  if(existingIndex>=0){
+    state.selectedOrder.splice(existingIndex,1);
+    renderSequenceSlots();
+    renderChoices();
+    return;
+  }
+
   if(state.selectedOrder.length>=cfg().count) return;
 
   state.selectedOrder.push(step);

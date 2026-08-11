@@ -190,7 +190,7 @@ button.ctrlBtn:hover{transform:none;background:#EADFCF}
       </div>
       <div class="label">보고 · 기억하고 · 찾아보기</div>
     </div>
-    <button onclick="goToNameStep()">시작하기</button>
+    <button onclick="goToGameStart()">시작하기</button>
     <button class="secondary" onclick="showRecords()">오늘 기록 보기</button>
   </section>
 
@@ -207,6 +207,7 @@ button.ctrlBtn:hover{transform:none;background:#EADFCF}
   <section id="difficultyPanel" class="panel center hidden">
     <div class="big">난이도를 선택해주세요</div>
     <p class="sub"><span id="difficultyUserName"></span>님께 맞는 단계를 선택해주세요.</p>
+    <p style="font-size:15px;margin-top:-6px"><a href="javascript:void(0)" onclick="changeUserName()" style="color:var(--text-soft);text-decoration:underline">다른 분이신가요? 이름 변경</a></p>
     <div class="difficultyWrap">
       <div class="difficultyButtons">
         <button class="difficultyBtn selectedDifficulty" onclick="selectDifficulty('low',this)">
@@ -367,9 +368,9 @@ function resetState(){
 }
 
 function difficultyConfig(){
-  if(state.difficulty==="low") return {minCount:3, maxCount:4, memorySeconds:8, answerSeconds:12, choices:3, label:"하"};
+  if(state.difficulty==="low") return {minCount:3, maxCount:4, memorySeconds:10, answerSeconds:14, choices:3, label:"하"};
   if(state.difficulty==="mid") return {minCount:4, maxCount:5, memorySeconds:7, answerSeconds:10, choices:4, label:"중"};
-  return {minCount:5, maxCount:6, memorySeconds:6, answerSeconds:9, choices:5, label:"상"};
+  return {minCount:5, maxCount:6, memorySeconds:5, answerSeconds:7, choices:5, label:"상"};
 }
 
 function randomCount(min,max){ return Math.floor(Math.random()*(max-min+1))+min; }
@@ -395,6 +396,21 @@ function goToIntro(){
   document.getElementById("introPanel").classList.remove("hidden");
 }
 
+function goToGameStart(){
+  const saved = localStorage.getItem("deobureo_user_name");
+  if(saved){
+    pendingName = saved;
+    document.getElementById("difficultyUserName").textContent = saved;
+    hideStartFlowPanels();
+    document.getElementById("difficultyPanel").classList.remove("hidden");
+  } else {
+    goToNameStep();
+  }
+}
+function changeUserName(){
+  localStorage.removeItem("deobureo_user_name");
+  goToNameStep();
+}
 function goToNameStep(){
   hideStartFlowPanels();
   document.getElementById("namePanel").classList.remove("hidden");
@@ -409,6 +425,7 @@ function goToDifficultyStep(){
     return;
   }
   pendingName=name;
+  localStorage.setItem("deobureo_user_name", name);
   document.getElementById("difficultyUserName").textContent=pendingName;
   hideStartFlowPanels();
   document.getElementById("difficultyPanel").classList.remove("hidden");
