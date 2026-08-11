@@ -1,0 +1,16 @@
+{
+  "name": "더불어 AI 인지놀이터",
+  "short_name": "인지놀이터",
+  "description": "더불어노인주간보호센터 어르신들을 위한 인지훈련 게임 모음",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#FFF8EF",
+  "theme_color": "#E8834B",
+  "lang": "ko",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
