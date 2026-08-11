@@ -99,9 +99,45 @@ a.tile .desc{font-size:15px;color:var(--text-soft);margin-top:6px;line-height:1.
 @media (max-width:640px){
   .grid{grid-template-columns:1fr}
 }
+.splash{
+  position:fixed;inset:0;z-index:2000;
+  background:
+    radial-gradient(600px 300px at 90% -10%, rgba(244,185,66,.20), transparent 60%),
+    radial-gradient(500px 260px at -10% 0%, rgba(232,131,75,.16), transparent 60%),
+    var(--bg);
+  display:flex;align-items:center;justify-content:center;
+  transition:opacity .5s ease;
+}
+.splash.fadeOut{opacity:0;pointer-events:none}
+.splashIcon{
+  width:140px;height:140px;border-radius:32px;overflow:hidden;
+  box-shadow:0 10px 28px rgba(190,110,50,.30);
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) scale(1);
+  transition:top 1s cubic-bezier(.4,0,.2,1), width 1s cubic-bezier(.4,0,.2,1), height 1s cubic-bezier(.4,0,.2,1), transform 1s cubic-bezier(.4,0,.2,1), border-radius 1s ease;
+}
+.splashIcon img{width:100%;height:100%;object-fit:cover;display:block}
+.splashIcon.toTop{
+  top:70px;width:72px;height:72px;border-radius:18px;
+  transform:translate(-50%,-50%) scale(1);
+}
+.splashTitle{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  text-align:center;opacity:0;transition:opacity .8s ease, transform .8s ease;
+}
+.splashTitle.show{opacity:1;transform:translate(-50%,-56%)}
+.splashTitle .big{font-size:38px;font-weight:900;color:var(--accent-dark)}
+.splashTitle .tagline{font-size:17px;color:var(--text-soft);margin-top:8px;font-weight:600}
 </style>
 </head>
 <body>
+
+<div id="splash" class="splash">
+  <div id="splashIcon" class="splashIcon"><img src="icon-192.png" alt="더불어 로고"></div>
+  <div id="splashTitle" class="splashTitle">
+    <div class="big">인지놀이터</div>
+    <div class="tagline">더불어 AI 인지놀이터</div>
+  </div>
+</div>
 
 <div class="portraitLock">
   <div class="rotateIcon">📱↻</div>
@@ -185,11 +221,33 @@ function changeHubName(){
   document.getElementById("hubNamePanel").classList.remove("hidden");
   setTimeout(()=>document.getElementById("hubNameInput").focus(),50);
 }
-(function initHub(){
+function revealAfterSplash(){
   const saved = localStorage.getItem("deobureo_user_name");
   if(saved){ showHubGameMenu(saved); }
   else { document.getElementById("hubNamePanel").classList.remove("hidden"); }
-})();
+}
+
+function runSplash(){
+  const splash = document.getElementById("splash");
+  const icon = document.getElementById("splashIcon");
+  const title = document.getElementById("splashTitle");
+  const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  if(reduceMotion){
+    splash.style.display="none";
+    revealAfterSplash();
+    return;
+  }
+
+  setTimeout(()=>{ icon.classList.add("toTop"); }, 350);
+  setTimeout(()=>{ title.classList.add("show"); }, 650);
+  setTimeout(()=>{
+    splash.classList.add("fadeOut");
+    revealAfterSplash();
+  }, 1900);
+  setTimeout(()=>{ splash.style.display="none"; }, 2450);
+}
+runSplash();
 
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
